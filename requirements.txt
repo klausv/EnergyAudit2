@@ -1,0 +1,19 @@
+# Energy Audit Application Dependencies
+# NS 3031:2014 compliant building energy simulation
+
+# Core Honeybee/Ladybug packages
+honeybee-core>=1.56.0
+honeybee-energy>=1.101.0
+ladybug-core>=0.42.0
+ladybug-geometry>=1.28.0
+
+# Weather data (PVGIS integration)
+pvlib>=0.10.0
+
+# Data processing
+pandas>=2.0.0
+numpy>=1.24.0
+
+# Testing
+pytest>=7.0.0
+pytest-cov>=4.0.0
