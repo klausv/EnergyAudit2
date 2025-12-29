@@ -33,12 +33,15 @@ env/
 *.swo
 *~
 
-# Project specific
+# Project specific - exclude all output/results
+output/
 data/weather/*.epw
-output/idf/*.idf
-output/results/*.csv
-output/results/*.sql
-output/results/*.html
+
+# Generated geometry exports
+*.stl
+*.obj
+*.ply
+*.hbjson
 
 # EnergyPlus outputs
 *.eso

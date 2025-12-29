@@ -63,10 +63,17 @@ class NS3031Config:
     """Norwegian building code NS 3031:2014 requirements"""
 
     # U-values (W/m²K)
-    u_wall: float = 0.18
-    u_roof: float = 0.13
-    u_floor: float = 0.15
+    u_wall: float = 0.20
+    u_roof: float = 0.22
+    u_floor: float = 0.30
     u_window: float = 1.2
+
+    # TODO: Add thermal bridge Ψ-values (W/mK) for:
+    #   - Wall/floor junction (Ψ ≈ 0.05-0.10)
+    #   - Wall/roof junction (Ψ ≈ 0.05-0.10)
+    #   - Window perimeter (Ψ ≈ 0.03-0.05)
+    #   - Corners (Ψ ≈ 0.03-0.05)
+    #   Thermal bridges can add 10-30% to heat loss in well-insulated buildings
 
     # Construction thicknesses (meters)
     thickness_wall: float = 0.20
@@ -91,10 +98,47 @@ class InternalLoadsConfig:
     # Occupancy (persons/m²)
     occupancy_density: float = 0.05
 
+    # Air tightness
+    infiltration_ach: float = 1.5  # ACH @ 50 Pa
+
     # Schedule (hours)
     schedule_start: int = 6   # 06:00
     schedule_end: int = 18    # 18:00
     weekdays_only: bool = True
+
+
+@dataclass
+class HVACConfig:
+    """NS 3031:2014 HVAC configuration for occupied industrial building.
+
+    Reference: NS 3031:2014 Table A.2 (Normerte brukerdata)
+
+    Norwegian standard specifies for occupied buildings:
+    - Heating setpoint: 21°C (standard occupied temperature)
+    - Cooling setpoint: 26°C (summer comfort limit)
+    - Setback: 15°C (unoccupied/night)
+
+    Note: 17°C is for heavy industrial with significant physical activity.
+    For normal occupied workspaces, 21°C is the standard.
+    """
+
+    # Temperature setpoints (°C) - NS 3031:2014 Table A.2
+    heating_setpoint: float = 21.0      # Standard occupied temperature
+    heating_setback: float = 15.0       # Unoccupied/night setback
+    cooling_setpoint: float = 26.0      # Summer max temperature
+    cooling_setback: float = 30.0       # No active cooling when unoccupied
+
+    # Ventilation rates - NS 3031:2014 Table A.3
+    # For industrial: 7 l/s per person + 0.7 l/s per m²
+    ventilation_per_person: float = 7.0     # l/s per person
+    ventilation_per_area: float = 0.7       # l/s per m²
+
+    # Heat recovery efficiency (typical for Norwegian buildings)
+    heat_recovery_efficiency: float = 0.80  # 80% sensible heat recovery
+
+    # System efficiency factors
+    heating_efficiency: float = 0.95        # Condensing boiler/heat pump
+    cooling_cop: float = 3.0                # Cooling COP if needed
 
 
 @dataclass
@@ -114,7 +158,7 @@ class EnergyPlusConfig:
     """EnergyPlus simulation configuration"""
 
     # Installation path (WSL)
-    install_path: str = "/opt/EnergyPlus-24-1-0"
+    install_path: str = "/home/klaus/EnergyPlus-25-2-0"
 
     # Simulation parameters
     timestep: int = 4  # timesteps per hour
@@ -137,6 +181,7 @@ class Config:
     building = BuildingConfig()
     ns3031 = NS3031Config()
     internal_loads = InternalLoadsConfig()
+    hvac = HVACConfig()
     location = LocationConfig()
     energyplus = EnergyPlusConfig()
 
